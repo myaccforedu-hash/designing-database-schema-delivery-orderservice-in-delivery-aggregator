@@ -1,0 +1,92 @@
+@startuml
+skinparam linetype ortho
+hide circle
+left to right direction
+
+entity "Client" as CLIENT {
+  * client_id : <<PK>>
+  --
+  first_name : VARCHAR
+  last_name : VARCHAR
+  middle_name : VARCHAR
+  phone_number : VARCHAR
+  email : VARCHAR
+  created_at : TIMESTAMPTZ
+  updated_at : TIMESTAMPTZ
+}
+
+entity "Order" as ORDER {
+  * order_id : <<PK>>
+  --
+  client_id : <<FK>>
+  address_id : <<FK>>
+  selected_provider_id : <<FK>>
+  delivery_amount : DECIMAL
+  payment_method : VARCHAR
+  status : VARCHAR
+  created_at : TIMESTAMPTZ
+  updated_at : TIMESTAMPTZ
+}
+
+entity "Order_Item" as ORDER_ITEM {
+  * order_item_id : <<PK>>
+  --
+  order_id : <<FK>>
+  product_name : VARCHAR
+  quantity : INT
+}
+
+entity "Order_Status_History" as STATUS_HISTORY {
+  * history_id : <<PK>>
+  --
+  order_id : <<FK>>
+  status : VARCHAR
+  changed_at : TIMESTAMPTZ
+}
+
+entity "Delivery_Address" as DELIVERY_ADDRESS {
+  * address_id : <<PK>>
+  --
+  country : VARCHAR
+  city : VARCHAR
+  street : VARCHAR
+  house_number : VARCHAR
+  apartment_office : VARCHAR
+  comment : TEXT
+  created_at : TIMESTAMPTZ
+  updated_at : TIMESTAMPTZ
+}
+
+entity "Payment" as PAYMENT {
+  * payment_id : <<PK>>
+  --
+  order_id : <<FK>>
+  payment_date : TIMESTAMPTZ
+  status : VARCHAR
+  amount : DECIMAL
+}
+
+entity "Delivery_Offer" as DELIVERY_OFFER {
+  * offer_id : <<PK>>
+  --
+  delivery_term : VARCHAR
+  delivery_cost : DECIMAL
+}
+
+entity "Delivery_Provider" as DELIVERY_PROVIDER {
+  * provider_id : <<PK>>
+  --
+  provider_name : VARCHAR
+}
+
+' ==================== RELATIONSHIPS ====================
+
+CLIENT ||--o{ ORDER
+ORDER ||--|| DELIVERY_ADDRESS
+ORDER ||--|{ ORDER_ITEM
+ORDER ||--o{ STATUS_HISTORY
+ORDER ||--o{ PAYMENT
+ORDER }o--o{ DELIVERY_OFFER
+DELIVERY_OFFER }|--|| DELIVERY_PROVIDER
+
+@enduml
